@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug integration test 'battery_tests'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--test=battery_tests",
+                    "--package=sbcn-core"
+                ]
+            }
+        },
+        
+        {
+            "name": "Debug SBCN Battery Tests",
+            "type": "lldb",
+            "request": "launch",
+
+            "cargo": {
+                "args": [
+                    "test",
+                    "-p",
+                    "sbcn-core",
+                    "--test",
+                    "battery_tests",
+                    "--no-run"
+                ],
+                "filter": {
+                    "name": "battery_tests",
+                    "kind": "test"
+                }
+            },
+
+            "args": [
+                "--exact",
+                "should_detect_low_battery_voltage",
+                "--nocapture"
+            ],
+
+            "cwd": "${workspaceFolder}",
+            "sourceLanguages": ["rust"]
+        }
+    ]
+}

@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = [
+    "core",
+    "simulator",
+    "firmware"
+]
+
+default-members = [
+    "core",
+    "simulator"
+]
