@@ -1,16 +1,9 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum VoltageTrend {
-    Unknown,
-    Rising,
-    Falling,
-    Stable,
-}
+use crate::voltage_analyzer::VoltageAnalyzer;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum VoltageStability {
-    Stable,
-    Oscillating,
-}
+pub use crate::voltage_analyzer::{
+    VoltageStability,
+    VoltageTrend,
+};
 
 const MAX_VOLTAGE_HISTORY: usize = 10;
 
@@ -84,51 +77,14 @@ impl Battery {
     }
 
     pub fn voltage_trend(&self) -> VoltageTrend {
-        let history = self.voltage_history();
+        let analyzer = VoltageAnalyzer::new(self.voltage_tolerance_mv);
 
-        match history {
-            [] | [_] => VoltageTrend::Unknown, //Cronologia vuota o con un solo elemento -> Unknow Voltage Trend
-
-            [first, .., last] => {
-                let difference = last.abs_diff(*first);
-
-                if difference <= self.voltage_tolerance_mv {
-                    VoltageTrend::Stable
-                } else if last > first {
-                    VoltageTrend::Rising
-                } else {
-                    VoltageTrend::Falling
-                }
-            }
-        }
+        analyzer.trend(self.voltage_history())
     }
+    
     pub fn voltage_stability(&self) -> VoltageStability {
-        let mut previous_direction: Option<VoltageTrend> = None;
+        let analyzer = VoltageAnalyzer::new(self.voltage_tolerance_mv);
 
-        for pair in self.voltage_history().windows(2) {
-            let previous = pair[0];
-            let current = pair[1];
-
-            let difference = current.abs_diff(previous);
-
-            if difference <= self.voltage_tolerance_mv {
-                continue;
-            }
-
-            let direction = if current > previous {
-                VoltageTrend::Rising
-            } else {
-                VoltageTrend::Falling
-            };
-
-            match previous_direction {
-                Some(previous) if previous != direction => {
-                    return VoltageStability::Oscillating;
-                }
-                _ => previous_direction = Some(direction),
-            }
-        }
-
-        VoltageStability::Stable
+        analyzer.stability(self.voltage_history())
     }
 }
