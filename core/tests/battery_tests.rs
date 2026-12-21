@@ -4,7 +4,7 @@ use sbcn_core::battery::Battery;
 fn should_detect_low_battery_voltage() {
     let battery = Battery::new(12000, 11800, 70);
 
-    let result = battery.is_low_voltage(12000);
+    let result = battery.is_low_voltage();
 
     assert!(result);
 }
@@ -12,7 +12,7 @@ fn should_detect_low_battery_voltage() {
 #[test]
 fn should_not_detect_low_voltage_when_equal_to_threshold() {
     let battery = Battery::new(12000, 12000, 70);
-    let result = battery.is_low_voltage(12000);
+    let result = battery.is_low_voltage();
 
     assert!(!result);
 }
@@ -21,7 +21,7 @@ fn should_not_detect_low_voltage_when_equal_to_threshold() {
 fn should_not_detect_low_voltage_when_above_threshold() {
     let battery = Battery::new(12000, 12600, 70);
 
-    let result = battery.is_low_voltage(12000);
+    let result = battery.is_low_voltage();
 
     assert!(!result);
 }

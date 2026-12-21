@@ -6,6 +6,7 @@ pub use crate::voltage_analyzer::{
 };
 
 const MAX_VOLTAGE_HISTORY: usize = 10;
+const LOW_VOLTAGE_THRESHOLD_MV: u32 = 12000;
 
 pub struct Battery {
     nominal_voltage_mv: u32,
@@ -38,8 +39,8 @@ impl Battery {
         }
     }
 
-    pub fn is_low_voltage(&self, threshold_mv: u32) -> bool {
-        crate::is_low_voltage(self.voltage_mv(), threshold_mv)
+    pub fn is_low_voltage(&self) -> bool {
+        crate::is_low_voltage(self.voltage_mv(), LOW_VOLTAGE_THRESHOLD_MV)
     }
 
     pub fn voltage_mv(&self) -> u32 {
@@ -81,7 +82,7 @@ impl Battery {
 
         analyzer.trend(self.voltage_history())
     }
-    
+
     pub fn voltage_stability(&self) -> VoltageStability {
         let analyzer = VoltageAnalyzer::new(self.voltage_tolerance_mv);
 
