@@ -161,10 +161,7 @@ fn should_store_voltage_history() {
     battery.update_voltage(12400);
 
     // Assert
-    assert_eq!(
-        battery.voltage_history(),
-        &[12600, 12500, 12400]
-    );
+    assert_eq!(battery.voltage_history(), &[12600, 12500, 12400]);
 }
 
 #[test]
@@ -180,16 +177,16 @@ fn should_keep_only_last_ten_voltage_measurements() {
     // Assert
     assert_eq!(
         battery.voltage_history(),
-        &[12003, 12004, 12005, 12006, 12007,
-          12008, 12009, 12010, 12011, 12012]
+        &[
+            12003, 12004, 12005, 12006, 12007, 12008, 12009, 12010, 12011, 12012
+        ]
     );
 }
 
 #[test]
 fn should_detect_progressive_voltage_increase() {
     // Arrange
-    let mut battery =
-        Battery::new_with_tolerance(12000, 12400, 70, 20);
+    let mut battery = Battery::new_with_tolerance(12000, 12400, 70, 20);
 
     // Act
     battery.update_voltage(12405);
@@ -199,8 +196,5 @@ fn should_detect_progressive_voltage_increase() {
     battery.update_voltage(12425);
 
     // Assert
-    assert_eq!(
-        battery.voltage_trend(),
-        VoltageTrend::Rising
-    );
+    assert_eq!(battery.voltage_trend(), VoltageTrend::Rising);
 }

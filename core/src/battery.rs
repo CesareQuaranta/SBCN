@@ -25,7 +25,7 @@ impl Battery {
         nominal_voltage_mv: u32,
         voltage_mv: u32,
         capacity_ah: u32,
-        voltage_tolerance_mv: u32
+        voltage_tolerance_mv: u32,
     ) -> Self {
         let mut voltage_history = [0; MAX_VOLTAGE_HISTORY];
 
@@ -35,7 +35,7 @@ impl Battery {
             capacity_ah,
             voltage_tolerance_mv,
             voltage_history,
-            history_len: 1
+            history_len: 1,
         }
     }
 
