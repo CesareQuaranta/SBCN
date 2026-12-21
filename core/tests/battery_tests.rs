@@ -198,3 +198,59 @@ fn should_detect_progressive_voltage_increase() {
     // Assert
     assert_eq!(battery.voltage_trend(), VoltageTrend::Rising);
 }
+
+use sbcn_core::battery::VoltageStability;
+
+#[test]
+fn should_detect_voltage_oscillation() {
+    // Arrange
+    let mut battery = Battery::new_with_tolerance(12000, 12400, 70, 20);
+
+    // Act
+    battery.update_voltage(12450);
+    battery.update_voltage(12420);
+    battery.update_voltage(12480);
+
+    // Assert
+    assert_eq!(battery.voltage_stability(), VoltageStability::Oscillating);
+}
+
+#[test]
+fn should_consider_regular_increase_stable() {
+    let mut battery = Battery::new_with_tolerance(12000, 12400, 70, 20);
+
+    battery.update_voltage(12450);
+    battery.update_voltage(12500);
+    battery.update_voltage(12550);
+
+    assert_eq!(battery.voltage_stability(), VoltageStability::Stable);
+}
+
+#[test]
+fn should_consider_regular_decrease_stable() {
+    let mut battery = Battery::new_with_tolerance(12000, 12600, 70, 20);
+
+    battery.update_voltage(12550);
+    battery.update_voltage(12500);
+    battery.update_voltage(12450);
+
+    assert_eq!(battery.voltage_stability(), VoltageStability::Stable);
+}
+
+#[test]
+fn should_ignore_small_voltage_oscillations() {
+    let mut battery = Battery::new_with_tolerance(12000, 12400, 70, 20);
+
+    battery.update_voltage(12410);
+    battery.update_voltage(12400);
+    battery.update_voltage(12415);
+
+    assert_eq!(battery.voltage_stability(), VoltageStability::Stable);
+}
+
+#[test]
+fn should_consider_single_measurement_stable() {
+    let battery = Battery::new(12000, 12600, 70);
+
+    assert_eq!(battery.voltage_stability(), VoltageStability::Stable);
+}

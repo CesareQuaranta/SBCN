@@ -6,6 +6,12 @@ pub enum VoltageTrend {
     Stable,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VoltageStability {
+    Stable,
+    Oscillating,
+}
+
 const MAX_VOLTAGE_HISTORY: usize = 10;
 
 pub struct Battery {
@@ -80,21 +86,49 @@ impl Battery {
     pub fn voltage_trend(&self) -> VoltageTrend {
         let history = self.voltage_history();
 
-        if history.len() < 2 {
-            return VoltageTrend::Unknown;
+        match history {
+            [] | [_] => VoltageTrend::Unknown, //Cronologia vuota o con un solo elemento -> Unknow Voltage Trend
+
+            [first, .., last] => {
+                let difference = last.abs_diff(*first);
+
+                if difference <= self.voltage_tolerance_mv {
+                    VoltageTrend::Stable
+                } else if last > first {
+                    VoltageTrend::Rising
+                } else {
+                    VoltageTrend::Falling
+                }
+            }
+        }
+    }
+    pub fn voltage_stability(&self) -> VoltageStability {
+        let mut previous_direction: Option<VoltageTrend> = None;
+
+        for pair in self.voltage_history().windows(2) {
+            let previous = pair[0];
+            let current = pair[1];
+
+            let difference = current.abs_diff(previous);
+
+            if difference <= self.voltage_tolerance_mv {
+                continue;
+            }
+
+            let direction = if current > previous {
+                VoltageTrend::Rising
+            } else {
+                VoltageTrend::Falling
+            };
+
+            match previous_direction {
+                Some(previous) if previous != direction => {
+                    return VoltageStability::Oscillating;
+                }
+                _ => previous_direction = Some(direction),
+            }
         }
 
-        let first = history[0];
-        let last = history[history.len() - 1];
-
-        let difference = last.abs_diff(first);
-
-        if difference <= self.voltage_tolerance_mv {
-            VoltageTrend::Stable
-        } else if last > first {
-            VoltageTrend::Rising
-        } else {
-            VoltageTrend::Falling
-        }
+        VoltageStability::Stable
     }
 }
